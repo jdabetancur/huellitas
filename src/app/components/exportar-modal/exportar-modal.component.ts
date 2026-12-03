@@ -19,7 +19,7 @@ type Formato = 'pdf' | 'csv';
 
 /**
  * P6 · Exportar historial (hoja inferior que se abre desde el perfil).
- * RF11: PDF del historial para el veterinario. RF12 (CSV) queda para la siguiente rama.
+ * RF11: PDF del historial para el veterinario. RF12: perfil completo en CSV, para respaldarlo o pasarlo a otro celular.
  */
 @Component({
   selector: 'app-exportar-modal',
@@ -45,7 +45,7 @@ type Formato = 'pdf' | 'csv';
             <ion-radio value="csv" justify="space-between">
               <ion-label class="ion-text-wrap">
                 <h3>Respaldo en CSV</h3>
-                <p>Perfil completo para guardarlo o pasarlo a otro celular</p>
+                <p>Perfil completo para guardarlo o pasarlo a otro celular (sin fotos)</p>
               </ion-label>
             </ion-radio>
           </ion-item>
@@ -107,8 +107,16 @@ export class ExportarModalComponent {
         this.exportando.set(false);
       }
     } else {
-      // Entrega 3 · RF12: exportar el perfil completo en CSV.
-      await this.avisos.proximamente('Exportar el perfil en CSV', 'RF12');
+      // RF12: exporta el perfil completo en CSV y abre el menú de compartir.
+      this.exportando.set(true);
+      try {
+        await this.exportador.exportarCsv(this.mascota);
+      } catch (error) {
+        console.error('[RF12] No se pudo exportar el CSV', error);
+        await this.avisos.mensaje('No se pudo generar el CSV. Intenta de nuevo.', 'danger');
+      } finally {
+        this.exportando.set(false);
+      }
     }
   }
 

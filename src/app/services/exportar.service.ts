@@ -7,21 +7,25 @@ import { Share } from '@capacitor/share';
 import type { EventoSalud, Mascota, TipoEvento } from '../models';
 import { ESPECIES, OPCIONES_REPETIR, SEXOS } from '../models';
 import { edadTexto, hoyISO } from '../utils/fechas';
+import type { PerfilCsv } from '../utils/perfil-csv';
+import { csvAPerfil, perfilACsv } from '../utils/perfil-csv';
 
 import { FotoService } from './foto.service';
 import { MascotasService } from './mascotas.service';
+import { NotificacionesService } from './notificaciones.service';
 import { RecordatoriosService } from './recordatorios.service';
 
 const VERDE: [number, number, number] = [31, 138, 122];
 const TEXTO: [number, number, number] = [30, 43, 47];
 const GRIS: [number, number, number] = [107, 122, 127];
 
-/** Exportaciones de la app: historial en PDF (RF11) y, en RF12, perfil en CSV. */
+/** Exportaciones de la app: historial en PDF (RF11) y perfil en CSV para respaldarlo o pasarlo a otro celular (RF12). */
 @Injectable({ providedIn: 'root' })
 export class ExportarService {
   private readonly datos = inject(MascotasService);
   private readonly recordatorios = inject(RecordatoriosService);
   private readonly fotos = inject(FotoService);
+  private readonly notificaciones = inject(NotificacionesService);
   private readonly locale = inject(LOCALE_ID);
 
   /**
@@ -34,6 +38,44 @@ export class ExportarService {
       titulo: `Historial de salud de ${mascota.nombre}`,
       texto: `Historial de salud de ${mascota.nombre}, generado con Huellitas.`,
     });
+  }
+
+  /** RF12 · Exporta el perfil completo de la mascota (datos y eventos) en CSV y abre el menú de compartir. */
+  async exportarCsv(mascota: Mascota): Promise<void> {
+    const csv = perfilACsv(mascota, this.datos.listarEventos(mascota.id));
+    await this.compartir(this.nombreArchivo(mascota, 'csv'), csv, 'text/csv', {
+      titulo: `Perfil de ${mascota.nombre} (CSV)`,
+      texto: `Respaldo del perfil de ${mascota.nombre} en Huellitas. Para restaurarlo: Mis mascotas › Importar.`,
+      codificacion: 'utf8',
+    });
+  }
+
+  /**
+   * RF12 · Abre el selector de archivos y lee un perfil CSV. Devuelve undefined si el usuario cancela;
+   * si el archivo no es válido, lanza un Error con un mensaje para mostrarle al usuario.
+   */
+  async leerPerfilCsv(): Promise<PerfilCsv | undefined> {
+    const archivo = await this.elegirArchivo('.csv,text/csv,text/comma-separated-values,text/plain');
+    if (!archivo) return undefined;
+    if (archivo.size > 2_000_000) throw new Error('El archivo es demasiado grande para ser un perfil de Huellitas.');
+    return csvAPerfil(await archivo.text());
+  }
+
+  /** RF12 · Crea la mascota y sus eventos a partir del CSV y programa los avisos de sus recordatorios futuros. */
+  async importarPerfil(perfil: PerfilCsv): Promise<Mascota> {
+    const mascota = await this.datos.crearMascota(perfil.mascota);
+    const hoy = hoyISO();
+    for (const datos of perfil.eventos) {
+      const recordatorio = datos.recordatorio;
+      const evento = await this.datos.agregarEvento({ ...datos, mascotaId: mascota.id });
+      if (recordatorio && recordatorio.fecha > hoy) {
+        const notificacionId = await this.notificaciones.programarRecordatorio(evento, mascota);
+        if (notificacionId !== undefined) {
+          await this.datos.actualizarEvento(evento.id, { recordatorio: { ...recordatorio, notificacionId } });
+        }
+      }
+    }
+    return mascota;
   }
 
   /** Construye el PDF y lo devuelve en base64 (sin el prefijo data:). */
@@ -207,6 +249,18 @@ export class ExportarService {
       // Cerrar el menú de compartir sin elegir una app no es un error.
       if (!/cancel/i.test(String((error as Error)?.message ?? error))) throw error;
     }
+  }
+
+  /** Selector de archivos del sistema (funciona en Android, iOS y el navegador). */
+  private elegirArchivo(accept: string): Promise<File | undefined> {
+    return new Promise((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = accept;
+      input.addEventListener('change', () => resolve(input.files?.[0] ?? undefined), { once: true });
+      input.addEventListener('cancel', () => resolve(undefined), { once: true });
+      input.click();
+    });
   }
 
   nombreArchivo(mascota: Mascota, extension: string): string {

@@ -47,17 +47,12 @@ La primera vez que se abre, la app carga datos de ejemplo (Toby, Mishi y Lola). 
 | RF10 | Foto del carné asociada a un evento | Implementado | [#5](../../issues/5) |
 | RF09 | Jornada de vacunación con un toque | Implementado | — |
 | RF11 | Exportar historial en PDF | Implementado | — |
-| RF12 | Exportar e importar perfil en CSV | Entrega 3 | — |
+| RF12 | Exportar e importar perfil en CSV | Implementado | — |
 
-## Pendientes
+## Exportar e importar (RF11 y RF12)
 
-Quedan para la Entrega 3:
-
-| RF | Qué falta |
-|---|---|
-| RF12 | Exportar e importar el perfil completo de una mascota en CSV |
-
-En el código, los comentarios `Entrega 3 · RFxx` marcan dónde va cada uno.
+- **PDF (RF11):** perfil › Exportar › «PDF para el veterinario». Incluye datos, foto, próximos recordatorios, vacunas, desparasitaciones, citas y controles de peso.
+- **CSV (RF12):** perfil › Exportar › «Respaldo en CSV». Para restaurarlo en otro celular: Mis mascotas › ícono de nube › elegir el archivo. El CSV es UTF-8, separado por comas, con una fila para la mascota y una por evento; las fotos no se incluyen.
 
 ## Requerimientos por pantalla
 
@@ -76,7 +71,7 @@ Un punto (●) indica que el requerimiento se cumple o se inicia en esa pantalla
 | RF09 Jornada de vacunación | | | ● | | ● | |
 | RF10 Foto del carné | | | ● | | | |
 | RF11 Exportar PDF | | ● | | | | ● |
-| RF12 CSV (Entrega 3) | ● | ● | | | | ● |
+| RF12 Exportar e importar CSV | ● | ● | | | | ● |
 | RF13 Control de peso | | ● | ● | | | |
 
 | Pantalla | Ruta | Archivo |
@@ -103,14 +98,14 @@ src/app/
 │   ├── calendario.service.ts       Calendario precargado (RF05), con plantillas-calendario.ts
 │   ├── foto.service.ts             Cámara/galería y archivos de fotos (RF01, RF10)
 │   ├── jornadas.service.ts         Jornadas de vacunación y su catálogo de campañas (RF09)
-│   ├── exportar.service.ts         Historial en PDF y compartir archivos (RF11)
+│   ├── exportar.service.ts         Historial en PDF, perfil en CSV y compartir archivos (RF11, RF12)
 │   ├── detalle-evento.service.ts   Abre el detalle de un evento y ejecuta editar, eliminar o marcar como hecho
 │   ├── avisos.service.ts           Mensajes, confirmaciones y avisos «Próximamente»
 │   └── datos-ejemplo.ts            Toby, Mishi y Lola (solo la primera vez)
 ├── pages/             P1 a P5
 ├── components/        Avatar, P6 (exportar), detalle de evento y jornadas de vacunación
 ├── tabs/              Pestañas Mascotas y Recordatorios
-└── utils/             Fechas, validadores, ids e íconos
+└── utils/             Fechas, validadores, ids, íconos y formato CSV del perfil
 android/               Proyecto nativo de Capacitor (permisos en app/src/main/AndroidManifest.xml)
 assets/                Imágenes fuente del ícono y la pantalla de carga
 ```
