@@ -29,9 +29,9 @@ cd android && .\gradlew assembleDebug    # APK en android/app/build/outputs/apk/
 
 `npm run android:sync` hace lo mismo en modo producción (sin el botón de prueba). Antes de un Pull Request ejecuta `npm run build` y `npm run lint`.
 
-La primera vez que se abre, la app carga datos de ejemplo (Toby, Mishi y Lola). Para empezar de cero: en el navegador borra el `localStorage` del sitio; en Android, *Ajustes > Apps > Huellitas > Almacenamiento > Borrar datos*.
+La primera vez la app abre vacía, con una bienvenida y el botón «Probar con datos de ejemplo» (Toby, Mishi y Lola). Para empezar de cero: en el navegador borra el `localStorage` del sitio; en Android, *Ajustes > Apps > Huellitas > Almacenamiento > Borrar datos*.
 
-## Estado de los requerimientos (Entrega 2)
+## Estado de los requerimientos
 
 | RF | Requerimiento | Estado | Issue |
 |---|---|---|---|
@@ -101,7 +101,7 @@ src/app/
 │   ├── exportar.service.ts         Historial en PDF, perfil en CSV y compartir archivos (RF11, RF12)
 │   ├── detalle-evento.service.ts   Abre el detalle de un evento y ejecuta editar, eliminar o marcar como hecho
 │   ├── avisos.service.ts           Mensajes, confirmaciones y avisos «Próximamente»
-│   └── datos-ejemplo.ts            Toby, Mishi y Lola (solo la primera vez)
+│   └── datos-ejemplo.ts            Toby, Mishi y Lola («Probar con datos de ejemplo» en la bienvenida)
 ├── pages/             P1 a P5
 ├── components/        Avatar, P6 (exportar), detalle de evento y jornadas de vacunación
 ├── tabs/              Pestañas Mascotas y Recordatorios

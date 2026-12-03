@@ -15,7 +15,38 @@
     No pudimos leer los datos guardados en el celular. Cierra la app por completo y vuelve a abrirla. Mientras tanto no
     se guardarán cambios, para no perder tu información.
   </div>
-  }
+  } @if (mascotas().length === 0) {
+  <section class="bienvenida">
+    <div class="logo"><ion-icon name="paw" aria-hidden="true"></ion-icon></div>
+    <h1>Te damos la bienvenida a Huellitas</h1>
+    <p>El carné digital de las mascotas de tu casa, siempre en tu celular y sin necesidad de internet.</p>
+    <ul>
+      <li>
+        <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+        <span>Registra vacunas, desparasitaciones, citas y peso, con la foto del carné.</span>
+      </li>
+      <li>
+        <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+        <span>Recibe un aviso el día antes de cada refuerzo, aunque no abras la app.</span>
+      </li>
+      <li>
+        <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+        <span>Comparte el historial en PDF con tu veterinario o respáldalo en CSV.</span>
+      </li>
+    </ul>
+    <ion-button expand="block" routerLink="/mascota/nueva" routerDirection="forward">
+      <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+      Agregar mi primera mascota
+    </ion-button>
+    <ion-button expand="block" fill="clear" (click)="probarEjemplo()" [disabled]="cargandoEjemplo()">
+      Probar con datos de ejemplo
+    </ion-button>
+    <ion-button expand="block" fill="clear" color="medium" size="small" (click)="importarCsv()">
+      <ion-icon slot="start" name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+      Restaurar un respaldo en CSV
+    </ion-button>
+  </section>
+  } @else {
   <p class="resumen">
     {{ mascotas().length }} {{ mascotas().length === 1 ? 'mascota' : 'mascotas' }} · {{ estaSemana() }} {{ estaSemana()
     === 1 ? 'recordatorio' : 'recordatorios' }} esta semana
@@ -33,16 +64,9 @@
   }
 
   <h3 class="hu-seccion">Tus mascotas</h3>
-  @if (mascotas().length > 0) {
   <p class="hu-nota ayuda">
     Toca una mascota para ver su perfil, o deslízala a la izquierda para editarla o eliminarla.
   </p>
-  } @if (mascotas().length === 0) {
-  <div class="hu-vacio">
-    <ion-icon name="paw" aria-hidden="true"></ion-icon>
-    <p>Aún no tienes mascotas registradas.<br />Toca + para agregar la primera.</p>
-  </div>
-  }
 
   <ion-list lines="none" class="hu-lista">
     @for (m of mascotas(); track m.id) {
@@ -84,4 +108,5 @@
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
+  }
 </ion-content>
