@@ -29,6 +29,27 @@ cd android && .\gradlew assembleDebug    # APK en android/app/build/outputs/apk/
 
 `npm run android:sync` hace lo mismo en modo producción (sin el botón de prueba). Antes de un Pull Request ejecuta `npm run build` y `npm run lint`.
 
+### Versión de publicación (release firmada)
+
+Para Play Store la app se firma con un certificado propio (el de depuración es rechazado). El keystore y su contraseña **no están en el repositorio**: se leen de `android/keystore.properties`, que git ignora.
+
+```properties
+# android/keystore.properties (no subir)
+storeFile=C:/ruta/al/huellitas-release.jks
+storePassword=...
+keyAlias=huellitas
+keyPassword=...
+```
+
+```bash
+npm run android:sync                           # web en modo producción + sincronizar
+cd android && .\gradlew assembleRelease bundleRelease
+# APK: android/app/build/outputs/apk/release/app-release.apk
+# AAB (Play Store): android/app/build/outputs/bundle/release/app-release.aab
+```
+
+Sin `keystore.properties` la versión release se genera sin firmar. Versión actual: **1.0.0** (`versionCode` 100); súbela en cada publicación.
+
 La primera vez la app abre vacía, con una bienvenida y el botón «Probar con datos de ejemplo» (Toby, Mishi y Lola). Para empezar de cero: en el navegador borra el `localStorage` del sitio; en Android, *Ajustes > Apps > Huellitas > Almacenamiento > Borrar datos*.
 
 ## Estado de los requerimientos
