@@ -1,0 +1,136 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Jornadas de vacunación</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrar()">Cerrar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (!creando()) {
+    <p class="hu-nota intro">
+      @if (mascota(); as m) {
+        Elige una jornada para registrar la vacuna de <strong>{{ m.nombre }}</strong>.
+      } @else {
+        Guarda las jornadas gratuitas que anuncie la secretaría de salud de tu ciudad y agrégalas con un toque a tus
+        mascotas.
+      }
+    </p>
+
+    <h3 class="hu-seccion sin-margen">Próximas jornadas</h3>
+    @if (proximas().length) {
+      @for (j of proximas(); track j.id) {
+        <div class="jornada">
+          <div class="encabezado">
+            <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+            <div class="texto">
+              <strong>{{ j.nombre }}</strong>
+              <span>{{ j.fecha | date: patron(j.fecha) }}</span>
+              <span>{{ j.lugar }}</span>
+              <small>{{ j.entidad }} · {{ especiesTexto(j) }}</small>
+              @if (j.notas) {
+                <small>{{ j.notas }}</small>
+              }
+            </div>
+            <ion-button fill="clear" color="medium" size="small" (click)="eliminar(j)" aria-label="Eliminar jornada">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+          @if (mascota(); as m) {
+            <ion-button expand="block" color="secondary" (click)="usar(j)" [disabled]="yaAgregada(j)">
+              {{ yaAgregada(j) ? m.nombre + ' ya tiene esta jornada' : 'Usar para ' + m.nombre }}
+            </ion-button>
+          } @else {
+            <ion-button expand="block" color="secondary" (click)="agregar(j)">Agregar a mis mascotas</ion-button>
+          }
+        </div>
+      }
+    } @else {
+      <p class="hu-nota">Aún no tienes jornadas guardadas.</p>
+    }
+
+    <h3 class="hu-seccion sin-margen">Agregar una jornada</h3>
+    <p class="hu-nota">Elige la campaña y completa la fecha y el lugar que anunció la secretaría de salud.</p>
+    @for (p of catalogo; track p.id) {
+      <button type="button" class="plantilla" (click)="nueva(p)">
+        <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+        <span>
+          <strong>{{ p.nombre }}</strong>
+          <small>{{ p.descripcion }}</small>
+        </span>
+      </button>
+    }
+    <ion-button expand="block" fill="outline" (click)="nueva()">
+      <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+      Otra jornada
+    </ion-button>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="guardarNueva()">
+      <ion-input
+        class="hu-campo"
+        formControlName="nombre"
+        label="Nombre de la jornada *"
+        labelPlacement="stacked"
+        fill="outline"
+        [maxlength]="80"
+        errorText="Escribe el nombre de la jornada."
+      ></ion-input>
+      <ion-input
+        class="hu-campo"
+        formControlName="fecha"
+        type="date"
+        label="Fecha *"
+        labelPlacement="stacked"
+        fill="outline"
+        [min]="hoy"
+        errorText="Indica la fecha de la jornada."
+      ></ion-input>
+      @if (fechaPasada()) {
+        <p class="hu-error">La jornada no puede ser en una fecha pasada.</p>
+      }
+      <ion-input
+        class="hu-campo"
+        formControlName="lugar"
+        label="Lugar *"
+        labelPlacement="stacked"
+        fill="outline"
+        placeholder="Ej. Parque principal del barrio"
+        [maxlength]="120"
+        errorText="Indica dónde es la jornada."
+      ></ion-input>
+      <ion-input
+        class="hu-campo"
+        formControlName="entidad"
+        label="Organiza *"
+        labelPlacement="stacked"
+        fill="outline"
+        [maxlength]="80"
+        errorText="Indica quién organiza la jornada."
+      ></ion-input>
+
+      <span class="etiqueta">Vacunan a</span>
+      <div class="especies">
+        @for (e of especies; track e[0]) {
+          <ion-checkbox [formControlName]="e[0]" labelPlacement="end">{{ e[1] }}</ion-checkbox>
+        }
+      </div>
+
+      <ion-textarea
+        class="hu-campo"
+        formControlName="notas"
+        label="Notas"
+        labelPlacement="stacked"
+        fill="outline"
+        [autoGrow]="true"
+        [maxlength]="200"
+        placeholder="Ej. De 8:00 a. m. a 3:00 p. m., llevar el carné"
+      ></ion-textarea>
+
+      <ion-button expand="block" type="submit" [disabled]="guardando()">
+        {{ mascota() ? 'Guardar y usar para ' + mascota()!.nombre : 'Guardar jornada' }}
+      </ion-button>
+      <ion-button expand="block" fill="clear" color="medium" (click)="cancelarNueva()">Volver</ion-button>
+    </form>
+  }
+</ion-content>

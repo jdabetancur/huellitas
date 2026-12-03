@@ -92,7 +92,9 @@
         <ion-label class="ion-text-wrap">
           <h3>{{ titulo(e) }}</h3>
           <p>{{ e.fecha | date: patron(e.fecha) }} · {{ cuando(e.fecha) }}</p>
-          @if (repeticion(e.recordatorio?.repetirCadaMeses); as rep) {
+          @if (e.lugar) {
+          <p class="lugar"><ion-icon name="location-outline" aria-hidden="true"></ion-icon>{{ e.lugar }}</p>
+          } @if (repeticion(e.recordatorio?.repetirCadaMeses); as rep) {
           <p class="recordatorio">
             <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
             {{ rep }}
@@ -182,7 +184,9 @@
         <ion-label class="ion-text-wrap">
           <h3>{{ tipos[e.tipo].etiqueta }} @if (e.tipo === 'peso') { · {{ e.pesoKg | number: '1.0-1' }} kg }</h3>
           <p>{{ e.fecha | date: 'd MMM y' }}</p>
-          @if (e.notas) {
+          @if (e.lugar) {
+          <p class="lugar"><ion-icon name="location-outline" aria-hidden="true"></ion-icon>{{ e.lugar }}</p>
+          } @if (e.notas) {
           <p class="notas">{{ e.notas }}</p>
           } @if (e.recordatorio) {
           <p class="recordatorio">

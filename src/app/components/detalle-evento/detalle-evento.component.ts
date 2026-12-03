@@ -62,6 +62,12 @@ export type AccionDetalle = 'editar' | 'eliminar' | 'perfil' | 'completar';
               <dd>{{ e.pesoKg | number: '1.0-1' }} kg</dd>
             </div>
           }
+          @if (e.lugar) {
+            <div>
+              <dt>Lugar</dt>
+              <dd>{{ e.lugar }}</dd>
+            </div>
+          }
           @if (e.notas) {
             <div>
               <dt>Notas</dt>

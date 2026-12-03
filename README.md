@@ -45,17 +45,16 @@ La primera vez que se abre, la app carga datos de ejemplo (Toby, Mishi y Lola). 
 | RF07 | Notificación local el día anterior | Implementado | [#2](../../issues/2) |
 | RF08 | Próximos recordatorios de todas las mascotas | Implementado | [#4](../../issues/4) |
 | RF10 | Foto del carné asociada a un evento | Implementado | [#5](../../issues/5) |
-| RF09 | Jornada de vacunación con un toque | Entrega 3 | — |
+| RF09 | Jornada de vacunación con un toque | Implementado | — |
 | RF11 | Exportar historial en PDF | Entrega 3 | — |
 | RF12 | Exportar e importar perfil en CSV | Entrega 3 | — |
 
 ## Pendientes
 
-Los 10 requerimientos de la Entrega 2 están implementados. Quedan para la Entrega 3:
+Quedan para la Entrega 3:
 
 | RF | Qué falta |
 |---|---|
-| RF09 | Agregar con un toque una jornada de vacunación de la secretaría de salud, con fecha y lugar |
 | RF11 | Exportar el historial de una mascota en PDF para compartirlo con el veterinario |
 | RF12 | Exportar e importar el perfil completo de una mascota en CSV |
 
@@ -75,7 +74,7 @@ Un punto (●) indica que el requerimiento se cumple o se inicia en esa pantalla
 | RF06 Recordatorios recurrentes | | | ● | | ● | |
 | RF07 Notificación el día anterior | | | ● | | ● | |
 | RF08 Próximos recordatorios | ● | ● | | | ● | |
-| RF09 Jornada (Entrega 3) | | | ● | | ● | |
+| RF09 Jornada de vacunación | | | ● | | ● | |
 | RF10 Foto del carné | | | ● | | | |
 | RF11 PDF (Entrega 3) | | ● | | | | ● |
 | RF12 CSV (Entrega 3) | ● | ● | | | | ● |
@@ -104,11 +103,12 @@ src/app/
 │   ├── notificaciones.service.ts   Notificaciones locales: permiso, aviso del día anterior, cancelar (RF07)
 │   ├── calendario.service.ts       Calendario precargado (RF05), con plantillas-calendario.ts
 │   ├── foto.service.ts             Cámara/galería y archivos de fotos (RF01, RF10)
+│   ├── jornadas.service.ts         Jornadas de vacunación y su catálogo de campañas (RF09)
 │   ├── detalle-evento.service.ts   Abre el detalle de un evento y ejecuta editar, eliminar o marcar como hecho
 │   ├── avisos.service.ts           Mensajes, confirmaciones y avisos «Próximamente»
 │   └── datos-ejemplo.ts            Toby, Mishi y Lola (solo la primera vez)
 ├── pages/             P1 a P5
-├── components/        Avatar, P6 (exportar) y detalle de evento
+├── components/        Avatar, P6 (exportar), detalle de evento y jornadas de vacunación
 ├── tabs/              Pestañas Mascotas y Recordatorios
 └── utils/             Fechas, validadores, ids e íconos
 android/               Proyecto nativo de Capacitor (permisos en app/src/main/AndroidManifest.xml)
@@ -117,12 +117,13 @@ assets/                Imágenes fuente del ícono y la pantalla de carga
 
 ## Modelo de datos
 
-Las fechas se guardan como texto `'YYYY-MM-DD'` en hora local. Los datos viven en Preferences con las claves `huellitas.mascotas` y `huellitas.eventos`. Las fotos se guardan como archivos en `Directory.Data/fotos/` y los datos solo guardan la ruta relativa (nunca base64).
+Las fechas se guardan como texto `'YYYY-MM-DD'` en hora local. Los datos viven en Preferences con las claves `huellitas.mascotas`, `huellitas.eventos` y `huellitas.jornadas`. Las fotos se guardan como archivos en `Directory.Data/fotos/` y los datos solo guardan la ruta relativa (nunca base64).
 
 ```ts
 Mascota      { id, nombre, especie: 'perro' | 'gato' | 'otro', raza, sexo: 'macho' | 'hembra', fechaNacimiento, fotoUrl? }
-EventoSalud  { id, mascotaId, tipo: 'vacuna' | 'desparasitacion' | 'cita' | 'peso', fecha, notas?, pesoKg?, fotoCarneUrl?, recordatorio? }
-Recordatorio { fecha, repetirCadaMeses?, notificacionId? }
+EventoSalud  { id, mascotaId, tipo: 'vacuna' | 'desparasitacion' | 'cita' | 'peso', fecha, notas?, lugar?, pesoKg?, fotoCarneUrl?, recordatorio?, jornadaId? }
+Recordatorio { fecha, repetirCadaMeses?, notificacionId?, fechasVencidas? }
+Jornada      { id, nombre, fecha, lugar, entidad, especies, notas? }
 ```
 
 `MascotasService` (todos los componentes leen sus *signals*; no guardes datos por fuera de él):
