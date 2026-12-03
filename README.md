@@ -5,7 +5,7 @@ Carné digital de las mascotas del hogar. El dueño registra sus mascotas y sus 
 Proyecto del módulo **Énfasis en programación móvil** · Politécnico Grancolombiano · Grupo B01-3.
 
 - **Stack:** Ionic 9 + Angular 22 (componentes *standalone*, *signals*) + Capacitor 8.
-- **Plugins:** `@capacitor/preferences` (datos), `@capacitor/filesystem` (fotos), `@capacitor/camera` (cámara y galería), `@capacitor/local-notifications` (recordatorios).
+- **Plugins:** `@capacitor/preferences` (datos), `@capacitor/filesystem` (fotos y archivos), `@capacitor/camera` (cámara y galería), `@capacitor/local-notifications` (recordatorios), `@capacitor/share` (compartir el PDF). El PDF se genera con `jspdf` y `jspdf-autotable`.
 - **Plataformas:** Android 8 o superior (el mismo código compila para iOS desde macOS).
 
 ## Cómo instalar y correr
@@ -46,7 +46,7 @@ La primera vez que se abre, la app carga datos de ejemplo (Toby, Mishi y Lola). 
 | RF08 | Próximos recordatorios de todas las mascotas | Implementado | [#4](../../issues/4) |
 | RF10 | Foto del carné asociada a un evento | Implementado | [#5](../../issues/5) |
 | RF09 | Jornada de vacunación con un toque | Implementado | — |
-| RF11 | Exportar historial en PDF | Entrega 3 | — |
+| RF11 | Exportar historial en PDF | Implementado | — |
 | RF12 | Exportar e importar perfil en CSV | Entrega 3 | — |
 
 ## Pendientes
@@ -55,7 +55,6 @@ Quedan para la Entrega 3:
 
 | RF | Qué falta |
 |---|---|
-| RF11 | Exportar el historial de una mascota en PDF para compartirlo con el veterinario |
 | RF12 | Exportar e importar el perfil completo de una mascota en CSV |
 
 En el código, los comentarios `Entrega 3 · RFxx` marcan dónde va cada uno.
@@ -76,7 +75,7 @@ Un punto (●) indica que el requerimiento se cumple o se inicia en esa pantalla
 | RF08 Próximos recordatorios | ● | ● | | | ● | |
 | RF09 Jornada de vacunación | | | ● | | ● | |
 | RF10 Foto del carné | | | ● | | | |
-| RF11 PDF (Entrega 3) | | ● | | | | ● |
+| RF11 Exportar PDF | | ● | | | | ● |
 | RF12 CSV (Entrega 3) | ● | ● | | | | ● |
 | RF13 Control de peso | | ● | ● | | | |
 
@@ -104,6 +103,7 @@ src/app/
 │   ├── calendario.service.ts       Calendario precargado (RF05), con plantillas-calendario.ts
 │   ├── foto.service.ts             Cámara/galería y archivos de fotos (RF01, RF10)
 │   ├── jornadas.service.ts         Jornadas de vacunación y su catálogo de campañas (RF09)
+│   ├── exportar.service.ts         Historial en PDF y compartir archivos (RF11)
 │   ├── detalle-evento.service.ts   Abre el detalle de un evento y ejecuta editar, eliminar o marcar como hecho
 │   ├── avisos.service.ts           Mensajes, confirmaciones y avisos «Próximamente»
 │   └── datos-ejemplo.ts            Toby, Mishi y Lola (solo la primera vez)

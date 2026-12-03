@@ -13,12 +13,13 @@ import {
 
 import type { Mascota } from '../../models';
 import { AvisosService } from '../../services/avisos.service';
+import { ExportarService } from '../../services/exportar.service';
 
 type Formato = 'pdf' | 'csv';
 
 /**
  * P6 · Exportar historial (hoja inferior que se abre desde el perfil).
- * RF11 (PDF) y RF12 (CSV) quedan para la Entrega 3: por ahora muestran "Próximamente".
+ * RF11: PDF del historial para el veterinario. RF12 (CSV) queda para la siguiente rama.
  */
 @Component({
   selector: 'app-exportar-modal',
@@ -51,8 +52,8 @@ type Formato = 'pdf' | 'csv';
         </ion-list>
       </ion-radio-group>
 
-      <ion-button expand="block" (click)="exportar()">
-        {{ formato() === 'pdf' ? 'Exportar PDF' : 'Exportar CSV' }}
+      <ion-button expand="block" (click)="exportar()" [disabled]="exportando()">
+        {{ exportando() ? 'Generando…' : formato() === 'pdf' ? 'Exportar PDF' : 'Exportar CSV' }}
       </ion-button>
       <ion-button expand="block" fill="clear" color="medium" (click)="cerrar()">Cancelar</ion-button>
     </ion-content>
@@ -85,15 +86,26 @@ type Formato = 'pdf' | 'csv';
 export class ExportarModalComponent {
   private readonly controladorModal = inject(ModalController);
   private readonly avisos = inject(AvisosService);
+  private readonly exportador = inject(ExportarService);
+  protected readonly exportando = signal(false);
 
   /** Lo asigna ModalController con componentProps. */
   @Input({ required: true }) mascota!: Mascota;
   protected readonly formato = signal<Formato>('pdf');
 
   async exportar(): Promise<void> {
+    if (this.exportando()) return;
     if (this.formato() === 'pdf') {
-      // Entrega 3 · RF11: generar el PDF del historial y compartirlo.
-      await this.avisos.proximamente('Exportar el historial en PDF', 'RF11');
+      // RF11: genera el PDF del historial y abre el menú de compartir.
+      this.exportando.set(true);
+      try {
+        await this.exportador.exportarPdf(this.mascota);
+      } catch (error) {
+        console.error('[RF11] No se pudo exportar el PDF', error);
+        await this.avisos.mensaje('No se pudo generar el PDF. Intenta de nuevo.', 'danger');
+      } finally {
+        this.exportando.set(false);
+      }
     } else {
       // Entrega 3 · RF12: exportar el perfil completo en CSV.
       await this.avisos.proximamente('Exportar el perfil en CSV', 'RF12');

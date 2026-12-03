@@ -65,6 +65,17 @@ export class FotoService {
     return src;
   }
 
+  /** Contenido de la foto en base64 (sin el prefijo data:), para incrustarla en el PDF (RF11). */
+  async base64De(ruta: string): Promise<string | undefined> {
+    try {
+      const { data } = await Filesystem.readFile({ path: ruta, directory: Directory.Data });
+      if (typeof data === 'string') return data;
+      return await this.blobABase64(data);
+    } catch {
+      return undefined;
+    }
+  }
+
   async eliminar(ruta?: string): Promise<void> {
     if (!ruta) return;
     const src = this.cache.get(ruta);
