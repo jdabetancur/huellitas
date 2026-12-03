@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
@@ -77,6 +77,7 @@ export class MisMascotasPage {
 
   protected readonly mascotas = this.datos.mascotas;
   protected readonly errorCarga = this.datos.errorCarga;
+  protected readonly cargandoEjemplo = signal(false);
   protected readonly proximo = computed(() => this.recordatorios.proximos()[0]);
   protected readonly estaSemana = computed(() => this.recordatorios.proximos().filter((r) => r.dias <= 7).length);
   protected readonly especies = ESPECIES;
@@ -87,6 +88,20 @@ export class MisMascotasPage {
 
   protected proximoDe(id: string): ProximoRecordatorio | undefined {
     return this.recordatorios.proximoDe(id);
+  }
+
+  /** Bienvenida: carga a Toby, Mishi y Lola para conocer la app (útil en la demostración). */
+  protected async probarEjemplo(): Promise<void> {
+    if (this.cargandoEjemplo()) return;
+    this.cargandoEjemplo.set(true);
+    try {
+      await this.datos.cargarDatosEjemplo();
+      // Si ya hay permiso de notificaciones, los recordatorios de ejemplo reciben su aviso (RF07).
+      void this.recordatorios.reprogramarRecurrentes();
+      await this.avisos.mensaje('Listo: estas son mascotas de ejemplo. Puedes eliminarlas cuando quieras.', 'success');
+    } finally {
+      this.cargandoEjemplo.set(false);
+    }
   }
 
   protected verRecordatorio(eventoId: string): Promise<void> {

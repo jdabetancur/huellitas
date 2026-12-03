@@ -10,7 +10,6 @@ import { NotificacionesService } from './notificaciones.service';
 
 const CLAVE_MASCOTAS = 'huellitas.mascotas';
 const CLAVE_EVENTOS = 'huellitas.eventos';
-const CLAVE_INICIADA = 'huellitas.datosEjemploCargados';
 
 export type DatosMascota = Omit<Mascota, 'id'>;
 export type DatosEvento = Omit<EventoSalud, 'id'>;
@@ -133,23 +132,29 @@ export class MascotasService {
     return this.historialPeso(mascotaId)[0]?.pesoKg;
   }
 
+  /**
+   * «Probar con datos de ejemplo» (bienvenida): agrega a Toby, Mishi y Lola con algunos eventos.
+   * No borra nada y no los duplica si ya están.
+   */
+  async cargarDatosEjemplo(): Promise<void> {
+    const ejemplo = crearDatosEjemplo();
+    const existentes = new Set(this._mascotas().map((m) => m.id));
+    const mascotas = ejemplo.mascotas.filter((m) => !existentes.has(m.id));
+    if (!mascotas.length) return;
+    const ids = new Set(mascotas.map((m) => m.id));
+    this._mascotas.update((lista) => [...lista, ...mascotas]);
+    this._eventos.update((lista) => [...lista, ...ejemplo.eventos.filter((e) => ids.has(e.mascotaId))]);
+    await this.guardar();
+  }
+
   // ---------- Persistencia ----------
 
   private async cargar(): Promise<void> {
-    const [mascotas, eventos, iniciada] = await Promise.all([
+    // La app arranca vacía: la primera vez, Mis mascotas muestra la bienvenida.
+    const [mascotas, eventos] = await Promise.all([
       Preferences.get({ key: CLAVE_MASCOTAS }),
       Preferences.get({ key: CLAVE_EVENTOS }),
-      Preferences.get({ key: CLAVE_INICIADA }),
     ]);
-    if (!iniciada.value) {
-      // Primera vez que se abre la app: datos de ejemplo (Toby, Mishi y Lola).
-      const ejemplo = crearDatosEjemplo();
-      this._mascotas.set(ejemplo.mascotas);
-      this._eventos.set(ejemplo.eventos);
-      await this.guardar();
-      await Preferences.set({ key: CLAVE_INICIADA, value: 'true' });
-      return;
-    }
     this._mascotas.set(leerJson<Mascota[]>(mascotas.value));
     this._eventos.set(leerJson<EventoSalud[]>(eventos.value));
   }

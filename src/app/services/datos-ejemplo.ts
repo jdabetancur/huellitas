@@ -2,7 +2,7 @@ import type { EventoSalud, Mascota } from '../models';
 import { hoyISO, sumarDias, sumarMeses } from '../utils/fechas';
 
 /**
- * Datos de ejemplo que se cargan solo la primera vez que se abre la app.
+ * Datos de ejemplo que se cargan desde la bienvenida con «Probar con datos de ejemplo».
  * Las fechas son relativas a hoy para que siempre haya recordatorios próximos que mostrar.
  * Estos recordatorios no tienen notificación programada (no tienen notificacionId).
  */
