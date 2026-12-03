@@ -31,10 +31,11 @@ export function momentoAviso(fechaRecordatorio: string, ahora = new Date()): Dat
 
 /** Texto del aviso: «Mañana: Vacuna de Toby» y, en el cuerpo, la primera línea de las notas. */
 export function textoAviso(
-  evento: Pick<EventoSalud, 'tipo' | 'notas'>,
+  evento: Pick<EventoSalud, 'tipo' | 'notas' | 'lugar'>,
   mascota: Pick<Mascota, 'nombre'>,
 ): { titulo: string; cuerpo: string } {
-  const detalle = evento.notas?.split('\n')[0].trim();
+  const nota = evento.notas?.split('\n')[0].trim();
+  const detalle = [nota, evento.lugar?.trim()].filter(Boolean).join(' · ');
   const abrir = `Toca para ver el perfil de ${mascota.nombre}.`;
   return {
     titulo: `Mañana: ${TIPOS_EVENTO[evento.tipo].etiqueta} de ${mascota.nombre}`,

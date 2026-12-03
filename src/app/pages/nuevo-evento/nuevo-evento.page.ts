@@ -20,10 +20,12 @@ import {
   IonTitle,
   IonToggle,
   IonToolbar,
+  ModalController,
   NavController,
 } from '@ionic/angular';
 
-import type { EventoSalud, Recordatorio, TipoEvento } from '../../models';
+import { JornadasComponent } from '../../components/jornadas/jornadas.component';
+import type { EventoSalud, Jornada, Recordatorio, TipoEvento } from '../../models';
 import { OPCIONES_REPETIR, ORDEN_TIPOS, TIPOS_EVENTO } from '../../models';
 import { AvisosService } from '../../services/avisos.service';
 import { FotoService } from '../../services/foto.service';
@@ -35,7 +37,7 @@ import { admiteFechaFutura, reglasEvento } from '../../utils/validadores';
 
 /**
  * P3 · Nuevo / editar evento (RF03 registrar evento, RF13 peso).
- * También tiene la interfaz de RF06 (Repetir), RF07 (Recordarme), RF09 (jornada, Entrega 3) y RF10 (foto del carné).
+ * También tiene RF06 (Repetir), RF07 (Recordarme), RF09 (jornada de vacunación) y RF10 (foto del carné).
  * RNF04: desde el perfil son 3 toques: "+ Evento" → tipo → "Guardar evento" (la fecha empieza en hoy).
  */
 @Component({
@@ -78,6 +80,9 @@ export class NuevoEventoPage implements OnInit {
   private readonly notificaciones = inject(NotificacionesService);
   private readonly avisos = inject(AvisosService);
   private readonly nav = inject(NavController);
+  private readonly modales = inject(ModalController);
+  /** Jornada de vacunación elegida con «Usar» (RF09). */
+  private jornadaId?: string;
 
   /** Id de la mascota (ruta /mascota/:id/evento/nuevo). */
   readonly id = input.required<string>();
@@ -104,6 +109,7 @@ export class NuevoEventoPage implements OnInit {
       repetirCadaMeses: [0],
       recordarme: [false],
       notas: ['', Validators.maxLength(300)],
+      lugar: ['', Validators.maxLength(120)],
     },
     {
       validators: (grupo) => {
@@ -161,7 +167,9 @@ export class NuevoEventoPage implements OnInit {
       repetirCadaMeses: evento.recordatorio?.repetirCadaMeses ?? 0,
       recordarme: !!evento.recordatorio,
       notas: evento.notas ?? '',
+      lugar: evento.lugar ?? '',
     });
+    this.jornadaId = evento.jornadaId;
   }
 
   private mismaProgramacion(v: {
@@ -203,9 +211,27 @@ export class NuevoEventoPage implements OnInit {
     }
   }
 
-  protected usarJornada(): Promise<void> {
-    // Entrega 3 · RF09: agregar con un toque una jornada de vacunación de la secretaría de salud.
-    return this.avisos.proximamente('Agregar una jornada de vacunación con un toque', 'RF09');
+  /** RF09 · Elegir una jornada de vacunación: llena tipo, fecha, nombre y lugar, con recordatorio si es a futuro. */
+  protected async usarJornada(): Promise<void> {
+    const modal = await this.modales.create({
+      component: JornadasComponent,
+      componentProps: { mascotaId: this.id() },
+    });
+    await modal.present();
+    const { data: jornada, role } = await modal.onWillDismiss<Jornada>();
+    if (role !== 'usar' || !jornada) return;
+    this.jornadaId = jornada.id;
+    this.elegirTipo('vacuna');
+    const aFuturo = jornada.fecha > hoyISO();
+    this.form.patchValue({
+      fecha: jornada.fecha,
+      notas: jornada.nombre,
+      lugar: jornada.lugar,
+      repetirCadaMeses: 0,
+      recordarme: aFuturo,
+    });
+    if (aFuturo) await this.cambiarRecordarme(true);
+    await this.avisos.mensaje('Jornada lista: revisa los datos y toca «Guardar evento».');
   }
 
   protected async adjuntarFotoCarne(): Promise<void> {
@@ -275,6 +301,8 @@ export class NuevoEventoPage implements OnInit {
         tipo: v.tipo,
         fecha: v.fecha,
         notas: v.notas,
+        lugar: v.tipo === 'peso' ? undefined : v.lugar,
+        jornadaId: v.tipo === 'vacuna' ? this.jornadaId : undefined,
         pesoKg: v.tipo === 'peso' ? Number(v.pesoKg) : undefined,
         recordatorio,
         fotoCarneUrl: v.tipo === 'peso' ? this.fotoGuardada : this.fotoRuta(),

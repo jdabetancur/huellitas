@@ -13,6 +13,7 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
+import { JornadasService } from './app/services/jornadas.service';
 import { MascotasService } from './app/services/mascotas.service';
 import { NotificacionesService } from './app/services/notificaciones.service';
 import { RecordatoriosService } from './app/services/recordatorios.service';
@@ -29,6 +30,7 @@ bootstrapApplication(AppComponent, {
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     // Antes de mostrar la primera pantalla: cargar los datos guardados y preparar las notificaciones.
     provideAppInitializer(() => inject(MascotasService).iniciar()),
+    provideAppInitializer(() => inject(JornadasService).iniciar()),
     provideAppInitializer(() => inject(NotificacionesService).iniciar()),
     // RF06 y RF07: con los datos ya cargados, se reprograman los recordatorios en segundo plano,
     // sin demorar la primera pantalla (RNF03).

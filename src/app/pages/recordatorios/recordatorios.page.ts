@@ -12,19 +12,22 @@ import {
   IonList,
   IonTitle,
   IonToolbar,
+  ModalController,
   NavController,
 } from '@ionic/angular';
 
+import { JornadasComponent } from '../../components/jornadas/jornadas.component';
 import { OPCIONES_REPETIR, TIPOS_EVENTO, tituloEvento } from '../../models';
 import { AvisosService } from '../../services/avisos.service';
 import { DetalleEventoService } from '../../services/detalle-evento.service';
+import { JornadasService } from '../../services/jornadas.service';
 import { MascotasService } from '../../services/mascotas.service';
 import type { ProximoRecordatorio } from '../../services/recordatorios.service';
 import { RecordatoriosService } from '../../services/recordatorios.service';
 import { cuandoTexto } from '../../utils/fechas';
 
 /**
- * P5 · Recordatorios de todas las mascotas (RF06, RF07, RF08; jornadas RF09 en la Entrega 3).
+ * P5 · Recordatorios de todas las mascotas (RF06, RF07, RF08) y jornadas de vacunación (RF09).
  */
 @Component({
   selector: 'app-recordatorios',
@@ -52,6 +55,13 @@ export class RecordatoriosPage {
   private readonly detalleEvento = inject(DetalleEventoService);
   private readonly hojaAcciones = inject(ActionSheetController);
   private readonly nav = inject(NavController);
+  private readonly modales = inject(ModalController);
+  private readonly jornadas = inject(JornadasService);
+  protected readonly textoJornadas = computed(() => {
+    const n = this.jornadas.proximas().length;
+    const base = 'Campañas gratuitas de la secretaría de salud';
+    return n ? `${n} ${n === 1 ? 'jornada próxima' : 'jornadas próximas'} · ${base}` : base;
+  });
 
   protected readonly hoy = new Date();
   protected readonly vencidos = this.recordatorios.vencidos;
@@ -90,8 +100,9 @@ export class RecordatoriosPage {
     return this.detalleEvento.abrir(r.evento.id, { mostrarPerfil: true, fechaRecordatorio: r.fecha });
   }
 
-  protected verJornadas(): Promise<void> {
-    // Entrega 3 · RF09: jornadas de vacunación de las secretarías de salud.
-    return this.avisos.proximamente('Las jornadas de vacunación de la secretaría de salud', 'RF09');
+  /** RF09 · Jornadas de vacunación de la secretaría de salud. */
+  protected async verJornadas(): Promise<void> {
+    const modal = await this.modales.create({ component: JornadasComponent });
+    await modal.present();
   }
 }

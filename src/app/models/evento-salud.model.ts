@@ -28,6 +28,10 @@ export interface EventoSalud {
   pesoKg?: number;
   /** Ruta relativa de la foto del carné o fórmula en Directory.Data (RF10). */
   fotoCarneUrl?: string;
+  /** Dónde ocurre el evento, p. ej. el punto de una jornada de vacunación (RF09) o la clínica de una cita. */
+  lugar?: string;
+  /** Jornada de vacunación de la que salió el evento (RF09). */
+  jornadaId?: string;
   recordatorio?: Recordatorio;
 }
 

@@ -16,7 +16,7 @@
     <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
     <div>
       <strong>Jornada de vacunación</strong>
-      <p>¿Hay una jornada gratuita de la secretaría de salud cerca? Agrégala con un toque.</p>
+      <p>¿Hay una jornada gratuita de la secretaría de salud? Elígela y se llenan la fecha y el lugar.</p>
     </div>
     <ion-button size="small" color="secondary" (click)="usarJornada()">Usar</ion-button>
   </div>
@@ -107,7 +107,17 @@
     </div>
     @if (mostrarError('recordatorioSinFecha')) {
     <p class="hu-error">Para recordar un evento que ya pasó, elige cada cuánto se repite o pon una fecha futura.</p>
-    } }
+    } } @if (tipo() !== 'peso') {
+    <ion-input
+      class="hu-campo"
+      formControlName="lugar"
+      label="Lugar"
+      labelPlacement="stacked"
+      fill="outline"
+      placeholder="Ej. Clínica veterinaria o punto de vacunación"
+      [maxlength]="120"
+    ></ion-input>
+    }
 
     <ion-textarea
       class="hu-campo"
