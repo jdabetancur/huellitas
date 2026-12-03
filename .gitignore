@@ -74,3 +74,8 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Firma de publicación de Android
+*.jks
+*.keystore
+keystore.properties
